@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { Logo } from "../../components/logo/logo";
-import { CitiesCardList } from "../../components/cities-card-list/cities-card-list";
 import Map from "../../components/map/map";
 import { useAppSelector } from "../../hooks";
 import { getFavoritesLength, getOffersByCity, sortOffersByType } from "../../utils";
 import { CitiesList } from "../../components/cities-list/cities-list";
 import { SortOffer } from "../../types/sort";
-import { SortOptions } from "../../components/sort-options/sort-options";
 import { Link } from "react-router-dom";
+import Logo from "../../components/logo/logo";
+import { SortOptions } from "../../components/sort-options/sort-options";
+import CitiesCardList from "../../components/cities-card-list/cities-card-list";
 
-function MainPage() {
+export default function MainPage() {
     const [selectedOfferId, setSelectedOfferId] = useState<string | undefined>(undefined);
     const [activeSort, setActiveSort] = useState<SortOffer>('Popular');
 
@@ -76,9 +76,9 @@ function MainPage() {
                                     </div>
                                 </li>
                                 <li className="header__nav-item">
-                                    <a className="header__nav-link" href="#">
+                                    <div className="header__nav-link">
                                         <span className="header__signout">Sign out</span>
-                                    </a>
+                                    </div>
                                 </li>
                             </ul>
                         </nav>
@@ -115,5 +115,3 @@ function MainPage() {
         </div>
     );
 }
-
-export { MainPage };

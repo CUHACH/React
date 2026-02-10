@@ -7,10 +7,7 @@ type City = {
   zoom: number;
 };
 
-export default function useMap(
-  mapRef: React.RefObject<HTMLDivElement | null>,
-  city: City
-) {
+export default function useMap(mapRef: React.RefObject<HTMLDivElement | null>, city: City) {
   const [map, setMap] = useState<leaflet.Map | null>(null);
   const isRenderedRef = useRef(false);
 
@@ -25,19 +22,17 @@ export default function useMap(
         .tileLayer(
           'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
           {
-            attribution:
-              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-          }
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+          },
         )
         .addTo(instance);
 
       setMap(instance);
       isRenderedRef.current = true;
-    } else if (mapRef.current !== null && map) {
+    } else if (map) {
       map.setView([city.lat, city.lng], city.zoom);
-      map.invalidateSize();
     }
-  }, [mapRef, city, map]);
+  }, [mapRef, map, city.lat, city.lng, city.zoom]);
 
   return map;
 }

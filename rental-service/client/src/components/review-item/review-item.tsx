@@ -9,7 +9,7 @@ type ReviewItemProps = {
     dateTime: string;
 };
 
-function ReviewItem({ avatarSrc, userName, rating, text, date, dateTime }: ReviewItemProps) {
+export default function ReviewItem({ avatarSrc, userName, rating, text, date, dateTime }: ReviewItemProps) {
     const ratingPercent = Math.round(rating * 20);
 
     return (
@@ -45,5 +45,3 @@ function ReviewItem({ avatarSrc, userName, rating, text, date, dateTime }: Revie
         </li>
     );
 }
-
-export default ReviewItem;

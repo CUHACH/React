@@ -9,8 +9,7 @@ type PlaceCardProps = {
   isPremium: boolean;
   previewImage: string;
   rating: number;
-
-
+  isFavorite: boolean;
   cardClassName: string;
   imgWrapperClass: string;
   imgWidth: number;
@@ -20,12 +19,13 @@ type PlaceCardProps = {
   onMouseLeave?: () => void;
 };
 
-function PlaceCard({
+export default function PlaceCard({
   id,
   title,
   type,
   price,
   isPremium,
+  isFavorite,
   previewImage,
   rating,
   cardClassName,
@@ -53,6 +53,7 @@ function PlaceCard({
         <Link to={`${AppRoute.Offer}/${id}`}>
           <img
             className="place-card__image"
+            style={{width: '260px', height: '200px'}}
             src={previewImage}
             width={imgWidth}
             height={imgHeight}
@@ -68,7 +69,12 @@ function PlaceCard({
             <span className="place-card__price-text">/ night</span>
           </div>
         </div>
-
+        <button style={!isFavorite ? {display: 'none'} : {}} className="place-card__bookmark-button place-card__bookmark-button--active button" type="button">
+            <svg className="place-card__bookmark-icon" width="18" height="19">
+                <use xlinkHref="/img/icon-bookmark.svg"></use>
+            </svg>
+            <span className="visually-hidden">In bookmarks</span>
+        </button>
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
             <span style={{ width: `${ratingPercent}%` }}></span>
@@ -84,5 +90,3 @@ function PlaceCard({
     </article>
   );
 }
-
-export { PlaceCard };

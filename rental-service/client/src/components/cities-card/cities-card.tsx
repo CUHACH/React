@@ -12,7 +12,7 @@ type CitiesCardProps = {
     rating: number;
 }
 
-function CitiesCard({ id, title, type, price, previewImage, isPremium, rating }: CitiesCardProps) {
+export default function CitiesCard({ id, title, type, price, previewImage, isPremium, rating }: CitiesCardProps) {
     const ratingPercent = Math.round(rating * 20);
     const [, setOfferId] = useState('');
     return (
@@ -54,5 +54,3 @@ function CitiesCard({ id, title, type, price, previewImage, isPremium, rating }:
         </article >
     );
 }
-
-export { CitiesCard };

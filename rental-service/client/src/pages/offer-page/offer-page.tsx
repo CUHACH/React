@@ -1,38 +1,36 @@
 import React, { useState } from "react";
-import { Logo } from "../../components/logo/logo";
 import { FullOffer, OffersList } from "../../types/offer";
 import { useParams } from "react-router-dom";
-import { PageNotFound } from "../page-not-found/page-not-found";
 import { ReviewsForm } from "../../components/reviews-form/reviews-form";
 import { Review } from "../../types/reviews";
-import { ReviewsList } from "../../components/reviews-list/reviews-list";
 import Map from "../../components/map/map";
-import { CitiesCardList } from "../../components/cities-card-list/cities-card-list";
+import PageNotFound from "../page-not-found/page-not-found";
+import Logo from "../../components/logo/logo";
+import ReviewsList from "../../components/reviews-list/reviews-list";
+import NearPlacesCardList from "../../components/near-places-list/near-places-list";
+import CitiesCardList from "../../components/cities-card-list/cities-card-list";
 
 type OfferProps = {
     offers: FullOffer[];
     reviews: Review[];
 };
 
-function OfferPage({ offers, reviews: initialReviews }: OfferProps) {
-    const [reviews, setReviews] = useState<Review[]>(initialReviews ?? []);
+export default function OfferPage({ offers, reviews: initialReviews }: OfferProps) {
+    const [reviews, setReviews] = useState<Review[]>(initialReviews);
     const [selectedOfferId, setSelectedOfferId] = useState<string | undefined>(undefined);
 
     const { id } = useParams();
     const offer = offers.find((o) => o.id === id);
 
+
     if (!offer) {
-        return <PageNotFound />;
+        return <PageNotFound />
     }
 
     const ratingPercent = Math.round(offer.rating * 20);
 
     const handleAddReview = (newReview: Review) => {
         setReviews((prev) => [newReview, ...prev]);
-    };
-
-    const handleListItemHover = (offerId: string | undefined) => {
-        setSelectedOfferId(offerId);
     };
 
     const nearOffers = offers
@@ -72,6 +70,10 @@ function OfferPage({ offers, reviews: initialReviews }: OfferProps) {
             lng: o.location.longitude
         }))
     ];
+
+    const handleListItemHover = (offerId: string | undefined) => {
+        setSelectedOfferId(offerId);
+    };
 
     return (
         <div className="page">
@@ -139,8 +141,7 @@ function OfferPage({ offers, reviews: initialReviews }: OfferProps) {
                                     <span style={{ width: `${ratingPercent}%` }}></span>
                                     <span className="visually-hidden">Rating</span>
                                 </div>
-                                <span className="offer__rating-value rating__value">{offer.rating}</span>
-                            </div>
+                                <span className="offer__rating-value rating__value">{offer.rating}</span>                            </div>
 
                             <ul className="offer__features">
                                 <li className="offer__feature offer__feature--entire">{offer.type}</li>
@@ -154,7 +155,7 @@ function OfferPage({ offers, reviews: initialReviews }: OfferProps) {
                             </div>
 
                             <div className="offer__inside">
-                                <h2 className="offer__inside-title">What's inside</h2>
+                                <h2 className="offer__inside-title">What&apos;s inside</h2>
                                 <ul className="offer__inside-list">
                                     {offer.goods.map((item) => (
                                         <li className="offer__inside-item" key={item}>{item}</li>
@@ -164,30 +165,34 @@ function OfferPage({ offers, reviews: initialReviews }: OfferProps) {
 
                             <div className="offer__host">
                                 <h2 className="offer__host-title">Meet the host</h2>
-                                <div className={`offer__avatar-wrapper user__avatar-wrapper ${offer.host.isPro ? "offer__avatar-wrapper--pro" : ""}`}>
-                                    <img
-                                        className="offer__avatar user__avatar"
-                                        src={offer.host.avatarUrl}
-                                        width="74"
-                                        height="74"
-                                        alt="Host avatar"
-                                    />
+                                <div className="offer__host-user user">
+                                    <div className={`offer__avatar-wrapper user__avatar-wrapper ${offer.host.isPro ? "offer__avatar-wrapper--pro" : ""}`}>
+                                        <img
+                                            className="offer__avatar user__avatar"
+                                            src={offer.host.avatarUrl}
+                                            width="74"
+                                            height="74"
+                                            alt="Host avatar"
+                                        />
+                                    </div>
+                                    <span className="offer__user-name">{offer.host.name}</span>
+                                    {offer.host.isPro && <span className="offer__user-status">Pro</span>}
                                 </div>
-                                <span className="offer__user-name">{offer.host.name}</span>
-                                {offer.host.isPro && <span className="offer__user-status">Pro</span>}
                                 <div className="offer__description">
                                     <p className="offer__text">{offer.description}</p>
                                 </div>
                             </div>
 
                             <section className="offer__reviews reviews">
+
                                 <ReviewsList reviews={reviews} />
                                 <ReviewsForm onAddReview={handleAddReview} />
                             </section>
                         </div>
                     </div>
 
-                    <section className="offer__map map">
+                    <section
+                        className="offer__map map">
                         <Map city={city} points={points} selectedPointId={selectedOfferId} />
                     </section>
                 </section>
@@ -195,15 +200,10 @@ function OfferPage({ offers, reviews: initialReviews }: OfferProps) {
                 <div className="container">
                     <section className="near-places places">
                         <h2 className="near-places__title">Other places in the neighbourhood</h2>
-                        <CitiesCardList
-                            offersList={nearOffersList}
-                            onListItemHover={handleListItemHover}
-                        />
+                        <CitiesCardList offersList={nearOffersList} onListItemHover={handleListItemHover}/>
                     </section>
                 </div>
             </main>
         </div>
     );
 }
-
-export { OfferPage };

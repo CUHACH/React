@@ -1,12 +1,12 @@
 import { OffersList } from "../../types/offer"
-import { PlaceCard } from "../place-card/place-card";
+import PlaceCard from "../place-card/place-card";
+
 type CitiesCardListProps = {
     offersList: OffersList[];
     onListItemHover: (offerId: string | undefined) => void;
 }
 
-function CitiesCardList({ offersList, onListItemHover = () => {} }: CitiesCardListProps) {
-
+export default function CitiesCardList({ offersList, onListItemHover }: CitiesCardListProps) {
     return (
         <div className="cities__places-list places__list tabs__content">
             {offersList.map((offer) => (

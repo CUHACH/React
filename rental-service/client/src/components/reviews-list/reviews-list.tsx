@@ -1,4 +1,3 @@
-
 import { Review } from "../../types/reviews";
 import ReviewItem from "../review-item/review-item";
 
@@ -6,7 +5,7 @@ type ReviewsListProps = {
     reviews: Review[];
 }
 
-function ReviewsList({ reviews = []}: ReviewsListProps) {
+export default function ReviewsList({ reviews }: ReviewsListProps) {
     return (
         <>
             <h2 className="reviews__title">
@@ -33,5 +32,3 @@ function ReviewsList({ reviews = []}: ReviewsListProps) {
         </>
     )
 }
-
-export { ReviewsList };

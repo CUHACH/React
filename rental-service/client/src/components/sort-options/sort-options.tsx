@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { SortOffer } from "../../types/sort"
-import classNames from 'classnames'
 import { SortOffersType } from "../../const";
+import classNames from 'classnames';
+
 
 type SortPlacesProps = {
     activeSorting: SortOffer;

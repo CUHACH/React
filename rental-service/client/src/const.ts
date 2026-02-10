@@ -1,8 +1,8 @@
 import { CityOffer } from "./types/offer";
-const Settings={
+
+const Setting = {
     rentOffersCount: 312,
 } as const;
-export {Settings};
 
 const AppRoute = {
     Main: '/',
@@ -67,13 +67,13 @@ const CITIES_LOCATION: CityOffer[] = [
         }
     },
 ];
+
 const SortOffersType = {
     Popular: 'Popular',
     PriceToHigh: 'Price: low to high',
     PriceToLow: 'Price: high to low',
     TopRated: 'Top rated first'
 }
-export{SortOffersType}
-export {CITIES_LOCATION}
-export {AuthorizationStatus}
-export {AppRoute}
+
+
+export { Setting, AppRoute, AuthorizationStatus, CITIES_LOCATION, SortOffersType};

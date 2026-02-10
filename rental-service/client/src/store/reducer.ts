@@ -1,8 +1,8 @@
 import { createReducer } from "@reduxjs/toolkit";
 import { CITIES_LOCATION } from "../const";
 import { offersList } from "../mocks/offers-list";
-import { getCity } from "../utils";
 import { changeCity, offersCityList } from "./action";
+import { getCity } from "../utils";
 
 const defaultCity = getCity('Paris', CITIES_LOCATION);
 
