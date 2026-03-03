@@ -6,15 +6,18 @@ export function getCity(cityName: string, cities: CityOffer[]): CityOffer | unde
     return cities.find((city) => city.name.toLowerCase() === cityName.toLowerCase());
 }
 
-export function getOffersByCity(cityName: string, offers: OffersList[]): OffersList[] | undefined {
+export function getOffersByCity(cityName: string, offers: OffersList[]): OffersList[] {
+    if (!offers) return [];
     return offers.filter((offer) => offer.city.name.toLowerCase() === cityName.toLowerCase());
 }
 
-export function getFavoritesOffers(offers: FullOffer[]): FullOffer[] | undefined {
+export function getFavoritesOffers(offers: FullOffer[]): FullOffer[] {
+    if (!offers) return [];
     return offers.filter((offer) => offer.isFavorite)
 }
 
 export function getFavoritesLength(offers: OffersList[]){
+    if (!offers) return 0;
     return offers.filter((offer) => offer.isFavorite).length
 }
 

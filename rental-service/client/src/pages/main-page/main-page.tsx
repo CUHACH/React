@@ -16,9 +16,9 @@ export default function MainPage() {
     const selectedCity = useAppSelector((state) => state.city);
     const offersList = useAppSelector((state) => state.offers);
 
-    const selectedCityOffers = (selectedCity
+    const selectedCityOffers = selectedCity
         ? getOffersByCity(selectedCity.name, offersList)
-        : []) || [];
+        : [];
 
     const rentalOffersCount = selectedCityOffers?.length;
 

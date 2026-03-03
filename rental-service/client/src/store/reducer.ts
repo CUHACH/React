@@ -1,24 +1,55 @@
 import { createReducer } from "@reduxjs/toolkit";
-import { CITIES_LOCATION } from "../const";
-import { offersList } from "../mocks/offers-list";
-import { changeCity, offersCityList } from "./action";
+import { AuthorizationStatus, CITIES_LOCATION } from "../const";
+import { changeCity, offersCityList, fetchOffers, setError, setOffersDataLoadingStatus } from "./action";
 import { getCity } from "../utils";
+import { CityOffer, OffersList } from "../types/offer";
+import {requireAuthorization} from "./action";
+import { AuthorizationStatusType } from "../types/authorization-status";
 
 const defaultCity = getCity('Paris', CITIES_LOCATION);
 
-const initialState = {
-    city: defaultCity,
-    offers: offersList
-}
+export type InitialState = {
+    city: CityOffer | undefined;
+    offers: OffersList[];
+    authorizationStatus: AuthorizationStatusType;
+    error: string | null;
+    isOffersDataLoading: boolean;
+};
 
+const initialState: InitialState = {
+    city: defaultCity,
+    offers: [],
+    authorizationStatus: AuthorizationStatus.Unknown,
+    error: null,
+    isOffersDataLoading: false,
+}
 const reducer = createReducer(initialState, (builder) => {
     builder
         .addCase(changeCity, (state, action) => {
             state.city = action.payload;
         })
+        .addCase(setOffersDataLoadingStatus, (state, action) => {
+           state.isOffersDataLoading = action.payload;
+         })
         .addCase(offersCityList, (state, action) => {
             state.offers = action.payload;
         })
+        .addCase(setError, (state, action) => {
+            state.error = action.payload;
+        })
+        .addCase(fetchOffers.pending, (state) => {
+            state.isOffersDataLoading = true;
+        })
+        .addCase(fetchOffers.fulfilled, (state, action) => {
+            state.offers = action.payload;
+            state.isOffersDataLoading = false;
+        })
+        .addCase(fetchOffers.rejected, (state) => {
+            state.isOffersDataLoading = false;
+        })
+        .addCase(requireAuthorization, (state, action) => {
+            state.authorizationStatus = action.payload;
+        });
 });
 
 export {reducer};

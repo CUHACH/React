@@ -4,6 +4,7 @@ import { getReviewsByOfferId } from '../controllers/reviewController.js'
 import { authenticateToken } from '../middleware/authMiddleware.js';
 const router = new Router()
 
-router.post('/:offerId', addReview)
-router.get('/:offerId',authenticateToken, getReviewsByOfferId);
+// POST should also require a valid user token so req.user is defined
+router.post('/:offerId', authenticateToken, addReview)
+router.get('/:offerId', getReviewsByOfferId);
 export default router

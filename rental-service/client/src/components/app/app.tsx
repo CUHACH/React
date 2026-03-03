@@ -1,24 +1,29 @@
-import { JSX } from "react";
+import { JSX, useEffect } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AppRoute, AuthorizationStatus } from "../../const";
-import { PrivateRoute } from "../private-route/private-route";
-import { FullOffer, OffersList } from "../../types/offer";
-import { Review } from "../../types/reviews";
-import LoginPage from "../../pages/login-page/login-page";
-import OfferPage from "../../pages/offer-page/offer-page";
-import FavoritesPage from "../../pages/favorites-page/favorites-page";
+import {LoginPage} from "../../pages/login-page/login-page";
 import PageNotFound from "../../pages/page-not-found/page-not-found";
 import MainPage from "../../pages/main-page/main-page";
+import LoadingPage from "../loading-page/loading-page";
+import { useAppSelector, useAppDispatch } from "../../hooks";
+import { fetchOffers } from "../../store/action";
 
 
-type AppMainPageProps = {
-    rentalOffersCount: number;
-    offers: FullOffer[];
-    offersList: FullOffer[];
-    reviews: Review[];
-}
+function App(): JSX.Element {
+    const dispatch = useAppDispatch();
+    const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
+    const isQuestionsDataLoading = useAppSelector((state) => state.isOffersDataLoading);
 
-function App({ offers, offersList, reviews }: AppMainPageProps): JSX.Element {
+    useEffect(() => {
+        dispatch(fetchOffers());
+    }, [dispatch]);
+
+    if (authorizationStatus === AuthorizationStatus.Unknown || isQuestionsDataLoading) {
+        return (
+            <LoadingPage />
+        )
+    }
+
     return (
         <BrowserRouter>
             <Routes>
@@ -30,7 +35,7 @@ function App({ offers, offersList, reviews }: AppMainPageProps): JSX.Element {
                     path={AppRoute.Login}
                     element={<LoginPage />}
                 />
-                <Route
+                {/* <Route
                     path={`${AppRoute.Offer}/:id`}
                     element={<OfferPage offers={offers} reviews={reviews} />}
                 />
@@ -38,12 +43,12 @@ function App({ offers, offersList, reviews }: AppMainPageProps): JSX.Element {
                     path={AppRoute.Favorites}
                     element={
                         <PrivateRoute
-                            authorizationStatus={AuthorizationStatus.Auth}
+                            authorizationStatus={authorizationStatus}
                         >
                             <FavoritesPage offersList={offersList} />
                         </PrivateRoute>
                     }
-                />
+                /> */}
                 <Route
                     path="*"
                     element={<PageNotFound />}

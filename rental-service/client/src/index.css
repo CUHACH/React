@@ -13,6 +13,28 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* center page content horizontally and vertically */
+.page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.page__main--index,
+.page__main--offer,
+.page__main--favorites,
+.page__main--login {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* center offer cards within list */
+.cities__places-list {
+  justify-content: center !important;
+}
+
 a {
   font-weight: 500;
   color: #646cff;
