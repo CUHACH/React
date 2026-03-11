@@ -2,12 +2,13 @@ import {AxiosInstance} from 'axios';
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import {AppDispatch, State} from '../types/state.js';
 import { OffersList } from '../types/offer.js';
-import {offersCityList, requireAuthorization, setError, setOffersDataLoadingStatus} from './action';
-import {saveToken, dropToken} from '../services/token';
+import {favoriteOffer, offersCityList, requireAuthorization, setError, setFavoriteOfferDataLoadingStatus, setOffersDataLoadingStatus} from './action';
+import {saveToken, dropToken, getToken, saveUserEmail, dropUserEmail} from '../services/token';
 import {APIRoute, AuthorizationStatus, TIMEOUT_SHOW_ERROR} from '../const';
 import {AuthData, UserData} from '../types/user-data';
 import { store } from './index.js';
-
+import { Review } from '../types/reviews.js';
+import { toogleFavoriteOffer } from './action.js';
 
 const fetchOffersAction = createAsyncThunk<void, undefined, {
  dispatch: AppDispatch;
@@ -40,13 +41,14 @@ const checkAuthAction = createAsyncThunk<void, undefined, {
    'user/checkAuth',
    async (_arg, {dispatch, extra: api}) => {
      // only hit the protected endpoint if we have a token saved
-     const token = localStorage.getItem('token');
+     const token = getToken();
      if (!token) {
        dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
        return;
      }
      try {
-       await api.get(APIRoute.Login);
+       const { data } = await api.get<{email: string}>(APIRoute.Login);
+       saveUserEmail(data.email);
        dispatch(requireAuthorization(AuthorizationStatus.Auth));
      } catch {
        dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
@@ -65,12 +67,14 @@ const checkAuthAction = createAsyncThunk<void, undefined, {
     'user/login',
     async ({email, password}, {dispatch, extra: api, rejectWithValue}) => {
         try {
-            const {data} = await api.post<UserData>(APIRoute.Login, {email, password});
+            const {data} = await api.post<{token: string}>(APIRoute.Login, {email, password});
             saveToken(data.token);
+            saveUserEmail(email);
             dispatch(requireAuthorization(AuthorizationStatus.Auth));
-            return data;
+            return { email, token: data.token } as any;
         } catch {
             dropToken();
+            dropUserEmail();
             dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
             return rejectWithValue("Login failed");
         }
@@ -85,7 +89,97 @@ const logoutAction = createAsyncThunk<void, undefined, {
  async (_arg, {dispatch, extra: api}) => {
    await api.delete(APIRoute.Logout);
    dropToken();
+   dropUserEmail();
    dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
  },
 );
+
+
+export const fetchCommentsAction = createAsyncThunk<
+  Review[],
+  string,
+  { dispatch: AppDispatch; state: State; extra: AxiosInstance }
+>(
+  'data/fetchComments',
+  async (offerId, { extra: api }) => {
+    const { data } = await api.get<Review[]>(`${APIRoute.Comments}/${offerId}`);
+    return data;
+  }
+);
+
+export const postCommentAction = createAsyncThunk<
+  void,
+  { offerId: string; comment: string; rating: number },
+  { dispatch: AppDispatch; state: State; extra: AxiosInstance }
+>(
+  'data/postComment',
+  async ({ offerId, comment, rating }, { dispatch, extra: api }) => {
+    await api.post(`${APIRoute.Comments}/${offerId}`, { comment, rating });
+    dispatch(fetchCommentsAction(offerId));
+  }
+);
+const fetchFavoriteOffersAction = createAsyncThunk<void, undefined, {
+    dispatch: AppDispatch;
+    state: State;
+    extra: AxiosInstance;
+}>(
+    'data/fetchFavoriteOffers',
+    async (_arg, { dispatch, extra: api }) => {
+        dispatch(setFavoriteOfferDataLoadingStatus(true));
+        try {
+            const { data } = await api.get(APIRoute.Favorite);
+
+            const mappedOffers = data.map((offer: any) => ({
+                id: String(offer.id),
+                title: offer.title,
+                type: offer.type,
+                price: offer.price,
+                city: offer.city,
+                location: offer.location,
+                isFavorite: offer.favorite ?? offer.isFavorite,
+                isPremium: offer.premium,
+                rating: offer.rating,
+                previewImage: offer.previewImage,
+            }));
+
+            dispatch(favoriteOffer(mappedOffers));
+        } finally {
+            dispatch(setFavoriteOfferDataLoadingStatus(false));
+        }
+    },
+);
+export const toggleFavoriteOfferAction = createAsyncThunk<
+  OffersList,
+  { offerId: string; status: number },
+  {
+    dispatch: AppDispatch;
+    state: State;
+    extra: AxiosInstance;
+  }
+>(
+  'data/toggleFavoriteOffer',
+  async ({ offerId, status }, { dispatch, extra: api }) => {
+
+    const { data } = await api.post(`${APIRoute.Favorite}/${offerId}/${status}`);
+
+    const mappedOffer: OffersList = {
+      id: String(data.id),
+      title: data.title,
+      type: data.type,
+      price: data.price,
+      city: data.city,
+      location: data.location,
+      isFavorite: data.favorite ?? data.isFavorite,
+      isPremium: data.premium,
+      rating: data.rating,
+      previewImage: data.previewImage,
+    };
+
+    dispatch(toogleFavoriteOffer(mappedOffer));
+    dispatch(fetchFavoriteOffersAction());
+
+    return mappedOffer;
+  }
+);
+
 export {fetchOffersAction,clearErrorAction, checkAuthAction, loginAction, logoutAction}

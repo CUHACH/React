@@ -1,32 +1,29 @@
-import { FullOffer, OffersList } from "../../types/offer"
+// src/components/favorites-card-list/favorites-card-list.tsx
+import {OffersList } from "../../types/offer";
 import FavoritesCard from "../favorites-card/favorites-card";
 
-
 type FavoritesCardListProps = {
-    offersList: FullOffer[];
-}
+  offersList: OffersList[];
+};
 
 function FavoritesCardList({ offersList }: FavoritesCardListProps) {
     return (
         <div className="favorites__places">
-            {offersList
-                .filter((item) => item.isFavorite)   // ← оставляем только избранные
-                .map((item) => (
-                    <FavoritesCard
-                        key={item.id}
-                        id={item.id}
-                        title={item.title}
-                        type={item.type}
-                        price={item.price}
-                        previewImage={item.images[1]}
-                        isPremium={item.isPremium}
-                        rating={item.rating}
-                        isFavorite={item.isFavorite}
-                    />
-                ))}
+            {Array.from(offersList, (item) =>
+                <FavoritesCard
+                    key={item.id}
+                    id={item.id}
+                    title={item.title}
+                    type={item.type}
+                    price={item.price}
+                    previewImage={item.previewImage}
+                    isPremium={item.isPremium}
+                    rating={item.rating}
+                    isFavorite={item.isFavorite}
+                />
+            )}
         </div>
     );
 }
-
 
 export { FavoritesCardList };

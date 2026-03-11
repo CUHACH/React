@@ -1,13 +1,17 @@
 import { useState } from "react";
 import Map from "../../components/map/map";
-import { useAppSelector } from "../../hooks";
+import { useAppDispatch, useAppSelector } from "../../hooks";
 import { getFavoritesLength, getOffersByCity, sortOffersByType } from "../../utils";
 import { CitiesList } from "../../components/cities-list/cities-list";
 import { SortOffer } from "../../types/sort";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Logo from "../../components/logo/logo";
 import { SortOptions } from "../../components/sort-options/sort-options";
 import CitiesCardList from "../../components/cities-card-list/cities-card-list";
+import { AppRoute, AuthorizationStatus } from "../../const";
+import { getAuthorizationStatus } from "../../store/selectors";
+import { logoutAction } from "../../store/api-action";
+import { getUserEmail } from "../../services/token";
 
 export default function MainPage() {
     const [selectedOfferId, setSelectedOfferId] = useState<string | undefined>(undefined);
@@ -15,6 +19,21 @@ export default function MainPage() {
 
     const selectedCity = useAppSelector((state) => state.city);
     const offersList = useAppSelector((state) => state.offers);
+    const authorizationStatus = useAppSelector(getAuthorizationStatus);
+    const isAuth = authorizationStatus === AuthorizationStatus.Auth;
+    const userEmail = isAuth ? getUserEmail() : '';
+
+    const dispatch = useAppDispatch();
+    const navigate = useNavigate();
+
+    const handleAuthButtonClick = (event: React.MouseEvent) => {
+        event.preventDefault();
+        if (isAuth) {
+            dispatch(logoutAction()).then(() => navigate(AppRoute.Login));
+            return;
+        }
+        navigate(AppRoute.Login);
+    };
 
     const selectedCityOffers = selectedCity
         ? getOffersByCity(selectedCity.name, offersList)
@@ -68,7 +87,7 @@ export default function MainPage() {
                                     <div className="header__nav-link header__nav-link--profile">
                                         <div className="header__avatar-wrapper user__avatar-wrapper">
                                         </div>
-                                        <span className="header__user-name user__name">Myemail@gmail.com</span>
+                                        <span className="header__user-name user__name">{isAuth ? userEmail : ''}</span>
                                         <Link to="/favorites">
                                             <span className="header__favorite-count">{favoriteLength}</span>
                                         </Link>
@@ -76,9 +95,9 @@ export default function MainPage() {
                                     </div>
                                 </li>
                                 <li className="header__nav-item">
-                                    <div className="header__nav-link">
-                                        <span className="header__signout">Sign out</span>
-                                    </div>
+                                    <Link className="header__nav-link" to={AppRoute.Login} onClick={handleAuthButtonClick}>
+                                        <span className="header__signout">{isAuth ? 'Sign out' : 'Sign in'}</span>
+                                    </Link>
                                 </li>
                             </ul>
                         </nav>

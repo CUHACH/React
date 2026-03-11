@@ -25,7 +25,14 @@ const fetchOffers = createAsyncThunk<
     return data;
   }
 );
+export const favoriteOffer = createAction('offers/favoriteOffer', (offer: OffersList[]) => ({
+    payload: offer
+}));
 const setError = createAction('setError', (error: string | null) => ({
     payload: error
 }));
+export const toogleFavoriteOffer = createAction('offers/toogleFavoriteOffer', (offer: OffersList) => ({
+    payload: offer
+}));
+export const setFavoriteOfferDataLoadingStatus = createAction<boolean>('data/setFavoriteOfferDataLoadingStatus');
 export { changeCity,setOffersDataLoadingStatus,setError, offersCityList, fetchOffers, requireAuthorization };

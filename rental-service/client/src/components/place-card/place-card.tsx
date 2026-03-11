@@ -1,5 +1,8 @@
 import { Link } from "react-router-dom";
-import { AppRoute } from "../../const";
+import { AppRoute, AuthorizationStatus } from "../../const";
+import { getAuthorizationStatus } from "../../store/selectors";
+import { useAppDispatch, useAppSelector } from "../../hooks";
+import { toggleFavoriteOfferAction } from "../../store/api-action";
 
 type PlaceCardProps = {
   id: string;
@@ -35,7 +38,16 @@ export default function PlaceCard({
   onMouseEnter,
   onMouseLeave
 }: PlaceCardProps) {
+  const dispatch = useAppDispatch();
   const ratingPercent = Math.round(rating * 20);
+  const authorizationStatus = useAppSelector(getAuthorizationStatus);
+  const isAuth = authorizationStatus === AuthorizationStatus.Auth;
+    const handleFavoriteClick = () => {
+    dispatch(toggleFavoriteOfferAction({
+      offerId: id,
+      status: isFavorite ? 0 : 1
+    }));
+  };
 
   return (
     <article
@@ -51,14 +63,18 @@ export default function PlaceCard({
 
       <div className={`${imgWrapperClass} place-card__image-wrapper`}>
         <Link to={`${AppRoute.Offer}/${id}`}>
-          <img
-            className="place-card__image"
-            style={{width: '260px', height: '200px'}}
-            src={previewImage}
-            width={imgWidth}
-            height={imgHeight}
-            alt="Place image"
-          />
+          {previewImage ? (
+            <img
+              className="place-card__image"
+              style={{width: '260px', height: '200px'}}
+              src={previewImage}
+              width={imgWidth}
+              height={imgHeight}
+              alt="Place image"
+            />
+          ) : (
+            <div className="place-card__image" />
+          )}
         </Link>
       </div>
 
@@ -67,14 +83,21 @@ export default function PlaceCard({
           <div className="place-card__price">
             <b className="place-card__price-value">€{price}</b>
             <span className="place-card__price-text">/ night</span>
+                      {isAuth && (
+            <button
+              onClick={handleFavoriteClick}
+              className={`place-card__bookmark-button ${isFavorite ? 'place-card__bookmark-button--active' : ''} button`}
+              type="button"
+            >
+              <svg className="place-card__bookmark-icon" width="18" height="19">
+                <use xlinkHref="#icon-bookmark"></use>
+              </svg>
+              <span className="visually-hidden">{isFavorite ? 'In bookmarks' : 'To bookmarks'}</span>
+            </button>
+          )}
           </div>
         </div>
-        <button style={!isFavorite ? {display: 'none'} : {}} className="place-card__bookmark-button place-card__bookmark-button--active button" type="button">
-            <svg className="place-card__bookmark-icon" width="18" height="19">
-                <use xlinkHref="/img/icon-bookmark.svg"></use>
-            </svg>
-            <span className="visually-hidden">In bookmarks</span>
-        </button>
+        
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
             <span style={{ width: `${ratingPercent}%` }}></span>

@@ -15,7 +15,6 @@
 
 /* center page content horizontally and vertically */
 .page {
-  display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -25,7 +24,6 @@
 .page__main--offer,
 .page__main--favorites,
 .page__main--login {
-  display: flex;
   justify-content: center;
   align-items: center;
 }
@@ -46,7 +44,6 @@ a:hover {
 
 body {
   margin: 0;
-  display: flex;
   place-items: center;
   min-width: 320px;
   min-height: 100vh;
