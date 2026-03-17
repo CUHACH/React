@@ -1,0 +1,329 @@
+openapi: 3.0.0
+info:
+  title: Housing Rental API
+  version: 1.0.0
+  description: API для работы с предложениями, отзывами и пользователями
+servers:
+  - url: http://localhost:5000
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+tags:
+  - name: Users
+  - name: Offers
+  - name: Reviews
+paths:
+  /login:
+    post:
+      summary: Авторизация пользователя
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+            example:
+              email: Brandon34@hotmail.com
+              password: ECNtJ1HzxJ
+      responses:
+        "200":
+          description: Успешный логин, возвращает токен
+    get:
+      summary: Проверка токена
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Успешный логин, возвращает токен
+        "401":
+          description: Нет токена или невалидный токен
+  /register:
+    post:
+      summary: Регистрация пользователя
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                userType:
+                  type: string
+                username:
+                  type: string
+                password:
+                  type: string
+                avatar:
+                  type: string
+            example:
+              email: Magdalena_McDermott78@hotmail.com
+              userType: normal
+              username: Marlon_Keeling
+              password: EIYd2Ox85K
+              avatar: https://avatars.githubusercontent.com/u/96992844
+      responses:
+        "200":
+          description: Успешный запрос, возвращает данные пользователя
+        "400":
+          description: Неправильный запрос
+  /logout:
+    delete:
+      summary: Logout
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Успешный разлогин
+        "401":
+          description: Нет токена или невалидный токен
+  /offers:
+    get:
+      summary: Получить все офферы
+      tags:
+        - Offers
+      responses:
+        "200":
+          description: Запрос выполнен успешно
+    post:
+      summary: Создание нового предложения
+      description: >
+        Создает новое предложение (offer). Принимает данные в формате
+        multipart/form-data. Поле previewImage обязательно. Поле photos — массив
+        из 6 файлов.
+      tags:
+        - Offers
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - title
+                - description
+                - city
+                - price
+                - rooms
+                - guests
+                - previewImage
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                publishDate:
+                  type: string
+                  format: date
+                city:
+                  type: string
+                isPremium:
+                  type: boolean
+                isFavorite:
+                  type: boolean
+                rating:
+                  type: number
+                type:
+                  type: string
+                rooms:
+                  type: integer
+                guests:
+                  type: integer
+                price:
+                  type: number
+                features:
+                  type: string
+                  description: JSON-строка массива из значений 'Breakfast', 'Air conditioning',
+                    'Laptop friendly workspace', 'Baby seat', 'Washer',
+                    'Towels', 'Fridge'
+                commentsCount:
+                  type: integer
+                latitude:
+                  type: number
+                longitude:
+                  type: number
+                userId:
+                  type: integer
+                previewImage:
+                  type: string
+                  format: binary
+                  description: Основное изображение (обязательно)
+                photos:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Дополнительные изображения
+            examples:
+              generated:
+                summary: Сгенерированный пример предложения
+                value:
+                  title: quidem acer alienus
+                  description: Candidus corpus aperte vapulus corrumpo capto paulatim iure cohibeo
+                    vilitas. Dolore crudelis pectus aveho tristis ars. Corporis
+                    virtus annus alo depono timor antea civitas.
+                  publishDate: 2026-03-17
+                  city: Erdmanburgh
+                  isPremium: false
+                  isFavorite: true
+                  rating: 5
+                  type: apartment
+                  rooms: 1
+                  guests: 4
+                  price: 474
+                  features: '["Fridge","Laptop friendly workspace","Breakfast"]'
+                  commentsCount: 13
+                  latitude: -59.9819
+                  longitude: 54.5941
+                  userId: 7
+                  previewImage: image.jpg
+                  photos:
+                    - photo1.jpg
+                    - photo2.jpg
+                    - photo3.jpg
+      responses:
+        "201":
+          description: Предложение успешно создано
+        "400":
+          description: Ошибка валидации данных
+        "401":
+          description: Не авторизован
+  /comments/{id}:
+    get:
+      summary: Получение отзывов по id оффера
+      tags:
+        - Reviews
+      responses:
+        "200":
+          description: Список отзывов для оффера
+        "404":
+          description: Оффер с таким id не найден
+      parameters:
+        - &a1
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: cDhgANxHLVSP3x0PN3jEteUz
+          description: ID оффера
+    post:
+      summary: Отправка отзыва
+      tags:
+        - Reviews
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comment:
+                  type: string
+                rating:
+                  type: number
+            example:
+              comment: Surculus arca vulariter amplus tersus cras aspicio antiquus ademptio
+                supellex. Coniuratio basium recusandae aliquam adsum non
+                coniecto arbor ambitus.
+              rating: 1
+      responses:
+        "200":
+          description: Успешный запрос,
+        "400":
+          description: Неправильный запрос
+      parameters:
+        - *a1
+  /favorite/{id}/{option}:
+    post:
+      summary: Сделать оффер избранным
+      tags:
+        - Offers
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Запрос выполнен успешно
+        "401":
+          description: Не авторизован
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: Y0InCPpmtOCc8w89XpXB3RoI
+          description: ID оффера
+        - name: option
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - "1"
+              - "0"
+          example: "1"
+          description: 1 - добавить в избранное, 0 - удалить из избранного
+  /offers/{id}:
+    get:
+      summary: Получить оффер по id
+      tags:
+        - Offers
+      responses:
+        "200":
+          description: Запрос выполнен успешно
+        "404":
+          description: Оффер с таким id не найден
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: Imjszyqh3yeb1WsMEBpGjQ4F
+          description: ID оффера
+  /static/{path}:
+    get:
+      summary: Получить изображение
+      tags:
+        - Offers
+      responses:
+        "200":
+          description: Запрос выполнен успешно
+        "404":
+          description: Такое изображение не найдено
+      parameters:
+        - name: path
+          in: path
+          required: true
+          schema:
+            type: string
+          example: images/apartment-123.jpg
+          description: Путь к изображению
+  /favorite:
+    get:
+      summary: Получить все избранные офферы
+      tags:
+        - Offers
+      responses:
+        "200":
+          description: Запрос выполнен успешно

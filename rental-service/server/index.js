@@ -5,10 +5,13 @@ import cors from 'cors'
 import router from './routes/index.js'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import swaggerUi from 'swagger-ui-express';
+import YAML from 'yamljs';
 
 
 dotenv.config()
 
+const swaggerDocument = YAML.load('./docs/swagger.yaml');
 const __filename=fileURLToPath(import.meta.url)
 const __dirname=path.dirname(__filename)
 const PORT = process.env.PORT || 5000;
@@ -31,5 +34,5 @@ app.use(express.json());
 app.use('/static', express.static(path.resolve(__dirname, 'static')));
 app.use('/', router);
 app.use(errorMiddleware);
-
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 start();
