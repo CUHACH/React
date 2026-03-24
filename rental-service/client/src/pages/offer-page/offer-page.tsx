@@ -1,20 +1,19 @@
-// src/pages/offer-page/offer-page.tsx
 import React, { useEffect, useState } from "react";
 import { FullOffer, OffersList } from "../../types/offer";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { ReviewsForm } from "../../components/reviews-form/reviews-form";
+import { useNavigate, useParams } from "react-router-dom";
+import {ReviewsForm} from "../../components/reviews-form/reviews-form";
 import ReviewsList from "../../components/reviews-list/reviews-list";
 import Map from "../../components/map/map";
 import PageNotFound from "../page-not-found/page-not-found";
-import Logo from "../../components/logo/logo";
 import CitiesCardList from "../../components/cities-card-list/cities-card-list";
 import { Review } from "../../types/reviews";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { getAuthorizationStatus } from "../../store/selectors";
 import { AppRoute, AuthorizationStatus, APIRoute } from "../../const";
-import { logoutAction, toggleFavoriteOfferAction } from "../../store/api-action";
+import { toggleFavoriteOfferAction } from "../../store/api-action";
 import { getUserEmail } from "../../services/token";
 import { api } from "../../store";
+import Header from "../../components/header/header";
 
 export default function OfferPage() {
   const { id } = useParams();
@@ -32,17 +31,8 @@ export default function OfferPage() {
   const [selectedOfferId, setSelectedOfferId] = useState<string | undefined>(undefined);
 
   const offerFromStore = offers.find((o) => String(o.id) === id) ?? null;
-
   const makeFullOfferFromList = (o: OffersList): FullOffer => ({
-    id: o.id,
-    title: o.title,
-    type: o.type,
-    price: o.price,
-    city: o.city,
-    location: o.location,
-    isFavorite: o.isFavorite,
-    isPremium: o.isPremium,
-    rating: o.rating,
+    ...o,
     description: "",
     bedrooms: 0,
     goods: [],
@@ -64,12 +54,10 @@ export default function OfferPage() {
         setOffer(offerResponse.data);
 
         const reviewsResponse = await api.get<Review[]>(`${APIRoute.Comments}/${id}`);
-        setReviews(
-          reviewsResponse.data.map((r) => ({
-            ...r,
-            user: r.user ?? { name: "Anonymous", avatarUrl: "/img/avatar.svg", isPro: false },
-          }))
-        );
+        setReviews(reviewsResponse.data.map((r) => ({
+          ...r,
+          user: r.user ?? { name: "Anonymous", avatarUrl: "/img/avatar.svg", isPro: false },
+        })));
       } catch {
         setOffer(offerFromStore ? makeFullOfferFromList(offerFromStore) : null);
       } finally {
@@ -82,34 +70,14 @@ export default function OfferPage() {
 
   const effectiveOffer = offer ?? (offerFromStore ? makeFullOfferFromList(offerFromStore) : null);
 
-  const handleAddReview = (newReview: Review) => {
-    setReviews((prev) => [
-      {
-        ...newReview,
-        user: { name: userEmail || "You", avatarUrl: "/img/avatar.svg", isPro: false },
-        date: new Date().toISOString(),
-      },
-      ...prev,
-    ]);
-  };
 
-  const handleAuthButtonClick = (event: React.MouseEvent) => {
-    event.preventDefault();
-    if (isAuth) {
-      dispatch(logoutAction()).then(() => navigate(AppRoute.Login));
-      return;
-    }
-    navigate(AppRoute.Login);
-  };
-
-  // Обработчик кнопки "Избранное"
   const handleFavoriteClick = () => {
     if (!isAuth) return navigate(AppRoute.Login);
     if (!effectiveOffer) return;
 
     dispatch(toggleFavoriteOfferAction({
       offerId: String(effectiveOffer.id),
-      status: effectiveOffer.isFavorite ? 0 : 1
+      status: effectiveOffer.isFavorite ? 0 : 1,
     }));
 
     setOffer({ ...effectiveOffer, isFavorite: !effectiveOffer.isFavorite });
@@ -119,21 +87,12 @@ export default function OfferPage() {
   if (!effectiveOffer) return <PageNotFound />;
 
   const ratingPercent = Math.round(effectiveOffer.rating * 20);
-
   const nearOffers = offers
     .filter((o) => String(o.id) !== String(effectiveOffer.id) && o.city.name === effectiveOffer.city.name)
     .slice(0, 3);
 
   const nearOffersList: OffersList[] = nearOffers.map((o) => ({
-    id: o.id,
-    title: o.title,
-    type: o.type,
-    price: o.price,
-    isPremium: o.isPremium,
-    rating: o.rating,
-    previewImage: o.previewImage,
-    city: o.city,
-    location: o.location,
+    ...o,
     isFavorite: o.isFavorite ?? false,
   }));
 
@@ -152,46 +111,8 @@ export default function OfferPage() {
 
   return (
     <div className="page">
-      {/* --- HEADER --- */}
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left"><Logo /></div>
-            <nav className="header__nav">
-              <ul className="header__nav-list">
-                <li className="header__nav-item user">
-                  <div className="header__nav-link header__nav-link--profile">
-                    <div className="header__avatar-wrapper user__avatar-wrapper"></div>
-                    <span className="header__user-name user__name">{isAuth ? userEmail : ""}</span>
+      <Header />
 
-                    {/* FAVORITES COUNTER */}
-                    {isAuth && (
-                      <Link
-                        to={AppRoute.Favorites}
-                        className="header__favorite-count"
-                      >
-                        {offers.filter(o => o.isFavorite).length}
-                      </Link>
-                    )}
-                  </div>
-                </li>
-
-                <li className="header__nav-item">
-                  <Link
-                    className="header__nav-link"
-                    to={AppRoute.Login}
-                    onClick={handleAuthButtonClick}
-                  >
-                    <span className="header__signout">{isAuth ? "Sign out" : "Sign in"}</span>
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-          </div>
-        </div>
-      </header>
-
-      {/* --- MAIN --- */}
       <main className="page__main page__main--offer">
         <section className="offer">
           <div className="offer__gallery-container container">
@@ -206,9 +127,8 @@ export default function OfferPage() {
 
           <div className="offer__container container">
             <div className="offer__wrapper">
-              {effectiveOffer.isPremium && (
-                <div className="offer__mark"><span>Premium</span></div>
-              )}
+              {effectiveOffer.isPremium && <div className="offer__mark"><span>Premium</span></div>}
+
               <div className="offer__name-wrapper">
                 <h1 className="offer__name">{effectiveOffer.title}</h1>
                 {isAuth && (
@@ -255,11 +175,10 @@ export default function OfferPage() {
                 <h2 className="offer__host-title">Meet the host</h2>
                 <div className="offer__host-user user">
                   <div className={`offer__avatar-wrapper user__avatar-wrapper ${effectiveOffer.host.isPro ? "offer__avatar-wrapper--pro" : ""}`}>
-                    {effectiveOffer.host.avatarUrl ? (
-                      <img className="offer__avatar user__avatar" src={effectiveOffer.host.avatarUrl} width={74} height={74} alt="Host avatar" />
-                    ) : (
-                      <div className="offer__avatar user__avatar" />
-                    )}
+                    {effectiveOffer.host.avatarUrl
+                      ? <img className="offer__avatar user__avatar" src={effectiveOffer.host.avatarUrl} width={74} height={74} alt="Host avatar" />
+                      : <div className="offer__avatar user__avatar" />
+                    }
                   </div>
                   <span className="offer__user-name">{effectiveOffer.host.name}</span>
                   {effectiveOffer.host.isPro && <span className="offer__user-status">Pro</span>}
@@ -271,7 +190,7 @@ export default function OfferPage() {
 
               <section className="offer__reviews reviews">
                 <ReviewsList reviews={reviews} />
-                {isAuth && <ReviewsForm offerId={String(effectiveOffer.id)} onAddReview={handleAddReview} />}
+                {isAuth && <ReviewsForm offerId={String(effectiveOffer.id)} />}
               </section>
             </div>
           </div>

@@ -12,6 +12,9 @@ export type InitialState = {
     city: CityOffer | undefined;
     offers: OffersList[];
     authorizationStatus: AuthorizationStatusType;
+    userData: {
+        email: string;
+    } | null;
     error: string | null;
     isOffersDataLoading: boolean;
 };
@@ -20,6 +23,7 @@ const initialState: InitialState = {
     city: defaultCity,
     offers: [],
     authorizationStatus: AuthorizationStatus.Unknown,
+    userData: null,
     error: null,
     isOffersDataLoading: false,
 }
