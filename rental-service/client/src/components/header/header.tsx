@@ -13,7 +13,7 @@ export default function Header() {
 
   const authorizationStatus = useAppSelector(getAuthorizationStatus);
   const offers = useAppSelector((state) => state.offers);
-
+  const userData = useAppSelector((state) => state.userData);
   const isAuth = authorizationStatus === AuthorizationStatus.Auth;
   const userEmail = isAuth ? getUserEmail() : '';
   const favoriteLength = getFavoritesLength(offers);
@@ -45,10 +45,13 @@ export default function Header() {
 
                   {isAuth && (
                     <>
+                    <div className="header__avatar-wrapper user__avatar-wrapper" >
+                    <img src={userData?.avatar} />
+                    </div>
                       <span className="header__user-name user__name">
                         {userEmail}
                       </span>
-
+                      
                       <Link to={AppRoute.Favorites}>
                         <span
                           className="header__favorite-count"
@@ -60,9 +63,7 @@ export default function Header() {
                     </>
                   )}
                 </div>
-              </li>
-
-              <li className="header__nav-item">
+              </li><li className="header__nav-item">
                 <Link
                   to={AppRoute.Login}
                   onClick={handleAuthClick}

@@ -54,6 +54,12 @@ h1 {
   line-height: 1.1;
 }
 
+.place-card__image {
+  width: 150px;
+  height: 110px;
+  object-fit: cover;
+}
+
 button {
   border-radius: 8px;
   border: 1px solid transparent;
@@ -71,6 +77,13 @@ button:hover {
 button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
+}
+.header__avatar-wrapper {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
 }
 
 @media (prefers-color-scheme: light) {

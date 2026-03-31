@@ -9,7 +9,7 @@ import {AuthData, UserData} from '../types/user-data';
 import { store } from './index.js';
 import { Review } from '../types/reviews.js';
 import { toogleFavoriteOffer } from './action.js';
-
+import { setUserData } from './action';
 const fetchOffersAction = createAsyncThunk<void, undefined, {
  dispatch: AppDispatch;
  state: State;
@@ -71,6 +71,7 @@ const checkAuthAction = createAsyncThunk<void, undefined, {
             saveToken(data.token);
             saveUserEmail(email);
             dispatch(requireAuthorization(AuthorizationStatus.Auth));
+            dispatch(setUserData({ email: data.email, avatar: data.avatar, isPro: data.isPro }));
             return { email, token: data.token } as any;
         } catch {
             dropToken();
@@ -106,7 +107,6 @@ export const fetchCommentsAction = createAsyncThunk<
     return data;
   }
 );
-
 export const postCommentAction = createAsyncThunk<
   void,
   { offerId: string; comment: string; rating: number },
@@ -169,17 +169,15 @@ export const toggleFavoriteOfferAction = createAsyncThunk<
       price: data.price,
       city: data.city,
       location: data.location,
-      isFavorite: data.favorite ?? data.isFavorite,
+      isFavorite: Boolean(data.favorite ?? data.isFavorite),
       isPremium: data.premium,
       rating: data.rating,
       previewImage: data.previewImage,
     };
 
     dispatch(toogleFavoriteOffer(mappedOffer));
-    dispatch(fetchFavoriteOffersAction());
 
     return mappedOffer;
   }
 );
-
 export {fetchOffersAction,clearErrorAction, checkAuthAction, loginAction, logoutAction}
